@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حجز موعد – عيادة الشفاء لطب وجراحة الأسنان</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f8f8;--card:#fff;--text:#12303a;--muted:#5b7580;--pri:#0e8a8a;--pri-t:#fff;--bd:#d5e5e7;--sel:#e0f3f3;--err:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a1d;--card:#15262a;--text:#e6f2f3;--muted:#8fa9b0;--pri:#3cc4c4;--pri-t:#06292b;--bd:#264047;--sel:#1b3a3f;--err:#ff7b6b}}
+:root[data-theme="dark"]{--bg:#0e1a1d;--card:#15262a;--text:#e6f2f3;--muted:#8fa9b0;--pri:#3cc4c4;--pri-t:#06292b;--bd:#264047;--sel:#1b3a3f;--err:#ff7b6b}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',Tahoma,Arial,sans-serif;line-height:1.7}
+header{background:var(--pri);color:var(--pri-t);padding:28px 16px;text-align:center}
+header h1{margin:0;font-size:1.6rem}
+header p{margin:4px 0 0;opacity:.9}
+main{max-width:640px;margin:-18px auto 32px;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:1.15rem}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:6px}
+.slot{padding:9px 4px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;cursor:pointer}
+.slot[aria-pressed="true"]{background:var(--pri);color:var(--pri-t);border-color:var(--pri)}
+.slot:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;background:var(--pri);color:var(--pri-t);font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer;text-align:center;text-decoration:none;margin-top:16px}
+.btn.alt{background:var(--sel);color:var(--text)}
+.err{color:var(--err);font-size:.9rem;min-height:1.2em;margin:6px 0 0}
+.info p{margin:6px 0}
+.info a{color:var(--pri);font-weight:600}
+#ok{display:none;text-align:center}
+#ok .tick{font-size:3rem}
+#sum{background:var(--sel);border-radius:12px;padding:12px;text-align:right;margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>🦷 عيادة الشفاء لطب وجراحة الأسنان</h1>
+  <p>د. قيمر – عين الملح</p>
+</header>
+<main>
+  <section class="card" id="formCard">
+    <h2>بيانات الحجز</h2>
+    <form id="f" novalidate>
+      <label for="name">الاسم الكامل</label>
+      <input id="name" autocomplete="name" placeholder="مثال: محمد أحمد">
+      <label for="phone">رقم الهاتف</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="06XXXXXXXX" dir="ltr" style="text-align:right">
+      <label for="spec">نوع الاستشارة</label>
+      <select id="spec">
+        <option value="">اختر…</option>
+        <option>كشف وفحص عام للأسنان</option>
+        <option>علاج آلام الأسنان / استعجالات</option>
+        <option>حشو وعلاج العصب</option>
+        <option>تنظيف وتبييض الأسنان</option>
+        <option>قلع الأسنان / جراحة الفم</option>
+        <option>تركيبات وتعويضات الأسنان</option>
+        <option>تقويم الأسنان</option>
+        <option>طب أسنان الأطفال</option>
+      </select>
+      <label for="date">تاريخ الموعد</label>
+      <input id="date" type="date">
+      <label>الوقت المتاح</label>
+      <div class="slots" id="slots"></div>
+      <label for="note">ملاحظات (اختياري)</label>
+      <textarea id="note" rows="3" placeholder="أعراض أو معلومات إضافية"></textarea>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="submit">تأكيد الحجز</button>
+    </form>
+  </section>
+
+  <section class="card" id="ok">
+    <div class="tick">✅</div>
+    <h2>تم تسجيل طلب الحجز</h2>
+    <div id="sum"></div>
+    <p style="color:var(--muted)">للتأكيد النهائي يُرجى الاتصال بالعيادة.</p>
+    <a class="btn" href="tel:0673583289">📞 اتصل للتأكيد</a>
+    <button class="btn alt" id="again" type="button">حجز موعد آخر</button>
+  </section>
+
+  <section class="card info">
+    <h2>معلومات العيادة</h2>
+    <p>📞 الهاتف: <a href="tel:0673583289" dir="ltr">0673583289</a></p>
+    <p>📍 العنوان: عين الملح 28004 – <a href="https://maps.app.goo.gl/pzz8B4MaATazHkK47" target="_blank" rel="noopener">افتح الموقع على خرائط Google</a></p>
+    <p>🕘 أوقات العمل: السبت – الخميس، 09:00 – 17:00 (الجمعة مغلق)</p>
+    <a class="btn alt" href="https://maps.app.goo.gl/pzz8B4MaATazHkK47" target="_blank" rel="noopener">🧭 الاتجاهات</a>
+  </section>
+</main>
+
+<script>
+const TIMES=["09:00","09:30","10:00","10:30","11:00","11:30","12:00","14:00","14:30","15:00","15:30","16:00","16:30"];
+const $=id=>document.getElementById(id);
+let chosen="";
+const dateEl=$("date");
+const iso=d=>d.toISOString().slice(0,10);
+const today=new Date();
+dateEl.min=iso(new Date(today.getTime()-today.getTimezoneOffset()*6e4));
+
+function taken(d){
+  let s=0;for(const c of d)s+=c.charCodeAt(0);
+  return TIMES.filter((_,i)=>(s+i*7)%5===0);
+}
+function renderSlots(){
+  const box=$("slots");box.innerHTML="";chosen="";
+  if(!dateEl.value){box.innerHTML='<span style="color:var(--muted)">اختر التاريخ أولًا</span>';return}
+  const day=new Date(dateEl.value).getDay();
+  if(day===5){box.innerHTML='<span style="color:var(--err)">العيادة مغلقة يوم الجمعة</span>';return}
+  const t=taken(dateEl.value);
+  TIMES.forEach(x=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="slot";b.textContent=x;b.setAttribute("aria-pressed","false");
+    b.disabled=t.includes(x);
+    b.onclick=()=>{chosen=x;[...box.children].forEach(c=>c.setAttribute("aria-pressed",c===b))};
+    box.appendChild(b);
+  });
+}
+dateEl.addEventListener("change",renderSlots);renderSlots();
+
+$("f").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("name").value.trim(),phone=$("phone").value.replace(/[\s.-]/g,""),spec=$("spec").value;
+  let m="";
+  if(name.length<3)m="الرجاء إدخال الاسم الكامل.";
+  else if(!/^\+?\d{9,13}$/.test(phone))m="الرجاء إدخال رقم هاتف صحيح.";
+  else if(!spec)m="الرجاء اختيار نوع الاستشارة.";
+  else if(!dateEl.value)m="الرجاء اختيار تاريخ الموعد.";
+  else if(!chosen)m="الرجاء اختيار وقت الموعد.";
+  $("err").textContent=m;
+  if(m)return;
+  const dt=new Date(dateEl.value).toLocaleDateString("ar",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  const sum=$("sum");sum.innerHTML="";
+  [["الاسم",name],["الهاتف",phone],["الاستشارة",spec],["التاريخ",dt],["الوقت",chosen]].forEach(([k,v])=>{
+    const p=document.createElement("div");p.textContent=k+": "+v;sum.appendChild(p)});
+  $("formCard").style.display="none";$("ok").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("again").onclick=()=>{$("f").reset();renderSlots();$("ok").style.display="none";$("formCard").style.display="block"};
+</script>
+</body>
+</html>
